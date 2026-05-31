@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>AWS SAA 実施項目 進捗トラッカー</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: sans-serif; background: #f5f5f5; padding: 2rem; }
+  h1 { font-size: 16px; font-weight: 500; color: #333; margin-bottom: 1.5rem; }
+  .total-bar-wrap { background: #efefef; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  .total-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .total-label { font-size: 13px; color: #666; }
+  #total-pct { font-size: 22px; font-weight: 500; color: #333; }
+  .total-track { height: 10px; background: #fff; border-radius: 5px; overflow: hidden; }
+  #total-fill { width: 0%; height: 100%; background: #378ADD; border-radius: 5px; transition: width 0.3s; }
+  .task-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .task-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .task-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .task-title { font-size: 14px; font-weight: 500; color: #222; flex: 1; }
+  .task-pct { font-size: 18px; font-weight: 500; min-width: 44px; text-align: right; }
+  .task-meta { font-size: 12px; color: #888; margin-bottom: 10px; }
+  input[type=range] { width: 100%; accent-color: #378ADD; }
+  .fill-bar { height: 6px; background: #efefef; border-radius: 3px; margin-top: 6px; }
+  .fill-inner { height: 100%; border-radius: 3px; transition: width 0.2s; }
+  .criterion { font-size: 12px; color: #888; padding: 8px 10px; background: #f7f7f7; border-radius: 8px; margin-top: 8px; }
+  .criterion strong { color: #444; font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>AWS SAA 実施項目 進捗トラッカー</h1>
+
+<div class="total-bar-wrap">
+  <div class="total-header">
+    <span class="total-label">全体進捗</span>
+    <span id="total-pct">0%</span>
+  </div>
+  <div class="total-track">
+    <div id="total-fill"></div>
+  </div>
+</div>
+
+<div class="task-card">
+  <div class="task-header">
+    <div class="task-num" style="background:#EAF3DE; color:#3B6D11;">①</div>
+    <div class="task-title">ハンズオン学習</div>
+    <div class="task-pct" id="pct-1" style="color:#3B6D11;">0%</div>
+  </div>
+  <div class="task-meta">AWSクラウド環境を実際に触って体験する</div>
+  <input type="range" min="0" max="100" value="0" step="5" id="slider-1" oninput="update(1)">
+  <div class="fill-bar"><div class="fill-inner" id="fill-1" style="width:0%; background:#639922;"></div></div>
+  <div class="criterion"><strong>達成基準：</strong>設定なし（経験として実施）</div>
+</div>
+
+<div class="task-card">
+  <div class="task-header">
+    <div class="task-num" style="background:#E6F1FB; color:#185FA5;">②</div>
+    <div class="task-title">サービスの概要掴む</div>
+    <div class="task-pct" id="pct-2" style="color:#185FA5;">0%</div>
+  </div>
+  <div class="task-meta">鈴木さん講義の動画でサービスを把握</div>
+  <input type="range" min="0" max="100" value="0" step="5" id="slider-2" oninput="update(2)">
+  <div class="fill-bar"><div class="fill-inner" id="fill-2" style="width:0%; background:#378ADD;"></div></div>
+  <div class="criterion"><strong>達成基準：</strong>テキスト10章までの機能をメモリツリーに書き出す</div>
+</div>
+
+<div class="task-card">
+  <div class="task-header">
+    <div class="task-num" style="background:#FAEEDA; color:#854F0B;">③</div>
+    <div class="task-title">短期突破講座の問題を解く</div>
+    <div class="task-pct" id="pct-3" style="color:#854F0B;">0%</div>
+  </div>
+  <div class="task-meta">スプレッドシート　セクション1〜7実施</div>
+  <input type="range" min="0" max="100" value="0" step="5" id="slider-3" oninput="update(3)">
+  <div class="fill-bar"><div class="fill-inner" id="fill-3" style="width:0%; background:#EF9F27;"></div></div>
+  <div class="criterion"><strong>達成基準：</strong>間違えたところを②のノートに追記する</div>
+</div>
+
+<div class="task-card">
+  <div class="task-header">
+    <div class="task-num" style="background:#FBEAF0; color:#993556;">④</div>
+    <div class="task-title">模擬試験問題集に取り組む</div>
+    <div class="task-pct" id="pct-4" style="color:#993556;">0%</div>
+  </div>
+  <div class="task-meta">模擬試験1〜6実施</div>
+  <input type="range" min="0" max="100" value="0" step="5" id="slider-4" oninput="update(4)">
+  <div class="fill-bar"><div class="fill-inner" id="fill-4" style="width:0%; background:#D4537E;"></div></div>
+  <div class="criterion"><strong>達成基準：</strong>正解率90%達成</div>
+</div>
+
+<script>
+function update(n) {
+  const val = parseInt(document.getElementById('slider-' + n).value);
+  document.getElementById('pct-' + n).textContent = val + '%';
+  document.getElementById('fill-' + n).style.width = val + '%';
+  const vals = [1,2,3,4].map(i => parseInt(document.getElementById('slider-' + i).value));
+  const avg = Math.round(vals.reduce((a,b) => a+b, 0) / 4);
+  document.getElementById('total-pct').textContent = avg + '%';
+  document.getElementById('total-fill').style.width = avg + '%';
+}
+</script>
+</body>
+</html>
