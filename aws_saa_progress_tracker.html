@@ -24,6 +24,7 @@
   .fill-inner { height: 100%; border-radius: 3px; transition: width 0.2s; }
   .criterion { font-size: 12px; color: #888; padding: 8px 10px; background: #f7f7f7; border-radius: 8px; margin-top: 8px; }
   .criterion strong { color: #444; font-weight: 500; }
+  .saved-msg { font-size: 12px; color: #3B6D11; text-align: right; margin-top: 8px; height: 16px; }
 </style>
 </head>
 <body>
@@ -87,16 +88,49 @@
   <div class="criterion"><strong>達成基準：</strong>正解率90%達成</div>
 </div>
 
+<div class="saved-msg" id="saved-msg"></div>
+
 <script>
-function update(n) {
-  const val = parseInt(document.getElementById('slider-' + n).value);
-  document.getElementById('pct-' + n).textContent = val + '%';
-  document.getElementById('fill-' + n).style.width = val + '%';
-  const vals = [1,2,3,4].map(i => parseInt(document.getElementById('slider-' + i).value));
-  const avg = Math.round(vals.reduce((a,b) => a+b, 0) / 4);
-  document.getElementById('total-pct').textContent = avg + '%';
-  document.getElementById('total-fill').style.width = avg + '%';
-}
+  // ページ読み込み時に保存済みの進捗を復元
+  window.onload = function() {
+    [1,2,3,4].forEach(function(n) {
+      var saved = localStorage.getItem('progress-' + n);
+      if (saved !== null) {
+        document.getElementById('slider-' + n).value = saved;
+        updateDisplay(n, parseInt(saved));
+      }
+    });
+    updateTotal();
+  };
+
+  function update(n) {
+    var val = parseInt(document.getElementById('slider-' + n).value);
+    updateDisplay(n, val);
+    updateTotal();
+    // localStorageに保存
+    localStorage.setItem('progress-' + n, val);
+    showSaved();
+  }
+
+  function updateDisplay(n, val) {
+    document.getElementById('pct-' + n).textContent = val + '%';
+    document.getElementById('fill-' + n).style.width = val + '%';
+  }
+
+  function updateTotal() {
+    var vals = [1,2,3,4].map(function(i) {
+      return parseInt(document.getElementById('slider-' + i).value);
+    });
+    var avg = Math.round(vals.reduce(function(a,b){ return a+b; }, 0) / 4);
+    document.getElementById('total-pct').textContent = avg + '%';
+    document.getElementById('total-fill').style.width = avg + '%';
+  }
+
+  function showSaved() {
+    var msg = document.getElementById('saved-msg');
+    msg.textContent = '✓ 保存しました';
+    setTimeout(function() { msg.textContent = ''; }, 2000);
+  }
 </script>
 </body>
 </html>
